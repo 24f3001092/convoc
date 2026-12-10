@@ -216,9 +216,11 @@ git push -u origin main
 
 ## 14. Cloudflare Production Deployment
 
+Production Worker `convoc-platform` is bound to Cloudflare D1 (`convoc-db`, ID `ef44414d-a3f8-4145-b13c-8df9900c220b`) and serves at `https://convoc-platform.sauravportfolio.workers.dev`.
+
 1. Authenticate Wrangler once (`npx wrangler login` or set `CLOUDFLARE_API_TOKEN`).
-2. Provision D1 (`convoc-db`) & R2 (`convoc-media`), set the real `database_id` in `wrangler.jsonc`, and apply remote migrations (`npm run db:migrate:remote`).
-3. Configure Worker Secrets (`JWT_SECRET`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, and optionally Razorpay / Resend keys).
+2. Provision D1 (`convoc-db`) & R2 (`convoc-media` after enabling R2 in Cloudflare Dashboard), verify `database_id` in `wrangler.jsonc`, and apply remote migrations (`npm run db:migrate:remote`).
+3. Configure Worker Secrets (`JWT_SECRET`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, and optionally `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RESEND_API_KEY`, `EMAIL_FROM`).
 4. Deploy Worker + Static Assets:
 
 ```bash
@@ -231,9 +233,11 @@ See [DEPLOYMENT.md](./DEPLOYMENT.md) for full details and smoke-test checklists.
 
 ## 15. Automatic GitHub-to-Cloudflare Deployment Workflow
 
-1. Open **Cloudflare Dashboard → Workers & Pages → Create → Workers → Import a repository** and select `convoc`.
-2. Set **Production branch** to `main`, **Build command** blank (or `npm test`), and **Deploy command** to `npx wrangler deploy`.
-3. Verify `DB` (`convoc-db`), `MEDIA_BUCKET` (`convoc-media`), and Secrets exist in the Worker's **Settings** before merging pushes.
+Cloudflare Workers Builds is connected to `https://github.com/24f3001092/convoc` (`main` branch):
+
+1. Every push to `main` automatically starts a Cloudflare Workers Build.
+2. Build command runs `npm test` (validating JS syntax, SQLite D1 migrations, and Worker API/security tests).
+3. Deploy command runs `npx wrangler deploy` using `wrangler.jsonc`.
 4. Run `npm run db:migrate:remote` deliberately when adding incremental migrations (`migrations/0003_*.sql`) rather than running destructive/dev seeds on build.
 
 ---
