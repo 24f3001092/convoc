@@ -67,7 +67,7 @@ export async function handleUploadRoutes(request, env, path) {
     }
 
     if (!env.MEDIA_BUCKET) {
-      return errResponse('R2 MEDIA_BUCKET binding is not configured', 500);
+      return errResponse('R2 media storage is not enabled yet. Enable R2 in Cloudflare Dashboard and bind MEDIA_BUCKET.', 503);
     }
 
     const formData = await request.formData();
@@ -117,7 +117,7 @@ export async function handleUploadRoutes(request, env, path) {
   // GET /uploads/* (serve media from R2)
   if (method === 'GET' && path.startsWith('/uploads/')) {
     if (!env.MEDIA_BUCKET) {
-      return errResponse('R2 MEDIA_BUCKET binding is not configured', 404);
+      return errResponse('R2 media storage is not enabled yet. Enable R2 in Cloudflare Dashboard and bind MEDIA_BUCKET.', 503);
     }
     const key = decodeURIComponent(path.replace(/^\/uploads\//, ''));
     if (!key || key.includes('..')) {

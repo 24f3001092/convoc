@@ -149,6 +149,8 @@ Product photos, brand logos, banners, and customer avatars upload to Cloudflare 
 npx wrangler r2 bucket create convoc-media
 ```
 
+> **Note:** R2 must be enabled once in **Cloudflare Dashboard → R2 Object Storage** before creating `convoc-media`. Until R2 is enabled and the `"r2_buckets"` block in `wrangler.jsonc` is uncommented, static storefront studio imagery (`/assets/*`) and external CMS URLs work normally, while `/api/upload` returns HTTP `503` without affecting catalog, cart, checkout, or CMS features.
+
 Upload security preserves magic-byte verification (JPEG/PNG/WebP only), SVG/HTML script upload rejection, size limits (`MAX_FILE_SIZE`), and `X-Content-Type-Options: nosniff`.
 
 ---

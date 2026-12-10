@@ -23,12 +23,13 @@
       "migrations_dir": "migrations"
     }
   ],
-  "r2_buckets": [
-    {
-      "binding": "MEDIA_BUCKET",
-      "bucket_name": "convoc-media"
-    }
-  ],
+  // R2 Media Storage: uncomment after enabling R2 in Cloudflare Dashboard and creating bucket `convoc-media`:
+  // "r2_buckets": [
+  //   {
+  //     "binding": "MEDIA_BUCKET",
+  //     "bucket_name": "convoc-media"
+  //   }
+  // ],
   "observability": {
     "enabled": true,
     "traces": {
