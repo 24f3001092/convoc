@@ -19,7 +19,7 @@
     {
       "binding": "DB",
       "database_name": "convoc-db",
-      "database_id": "REPLACE_WITH_YOUR_D1_DATABASE_ID",
+      "database_id": "ef44414d-a3f8-4145-b13c-8df9900c220b",
       "migrations_dir": "migrations"
     }
   ],
@@ -29,6 +29,12 @@
       "bucket_name": "convoc-media"
     }
   ],
+  "observability": {
+    "enabled": true,
+    "traces": {
+      "enabled": true
+    }
+  },
   "vars": {
     "ENVIRONMENT": "production",
     "FRONTEND_URL": "",
