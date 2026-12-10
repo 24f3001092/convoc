@@ -1,0 +1,53 @@
+# Dependencies
+node_modules/
+backend/node_modules/
+frontend/node_modules/
+
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+backend/.env
+backend/.env.*
+!backend/.env.example
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
+
+# Cloudflare Wrangler local state
+.wrangler/
+wrangler.toml.bak
+
+# SQLite / local databases
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+backend/database/convoc.db
+backend/database/convoc.db-shm
+backend/database/convoc.db-wal
+
+# Local uploads
+backend/uploads/products/*
+backend/uploads/logos/*
+backend/uploads/avatars/*
+backend/uploads/invoices/*
+!backend/uploads/products/.gitkeep
+!backend/uploads/logos/.gitkeep
+!backend/uploads/avatars/.gitkeep
+!backend/uploads/invoices/.gitkeep
+
+# OS & Editors
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.vscode/
+
+# Logs & Build
+*.log
+npm-debug.log*
+dist/
+build/
+.cache/

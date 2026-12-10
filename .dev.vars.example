@@ -1,0 +1,14 @@
+# Copy this file to .dev.vars for local Cloudflare Wrangler development
+# NEVER commit .dev.vars to GitHub!
+
+JWT_SECRET=replace_with_at_least_32_char_random_hex_secret
+ADMIN_EMAIL=admin@convoc.in
+ADMIN_PASSWORD=replace_with_strong_admin_password
+
+# Razorpay (optional for local test mode; use rzp_test_... keys)
+RAZORPAY_KEY_ID=
+RAZORPAY_KEY_SECRET=
+
+# Resend HTTP Email API (Cloudflare Workers compatible)
+RESEND_API_KEY=
+EMAIL_FROM=CONVOC <noreply@convoc.in>

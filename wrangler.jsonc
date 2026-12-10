@@ -1,0 +1,38 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "convoc-platform",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-01-01",
+  "assets": {
+    "directory": "./frontend",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": [
+      "/api/*",
+      "/uploads/*",
+      "/sitemap.xml",
+      "/robots.txt",
+      "/admin/"
+    ]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "convoc-db",
+      "database_id": "REPLACE_WITH_YOUR_D1_DATABASE_ID",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "MEDIA_BUCKET",
+      "bucket_name": "convoc-media"
+    }
+  ],
+  "vars": {
+    "ENVIRONMENT": "production",
+    "FRONTEND_URL": "",
+    "JWT_EXPIRES_IN": "7d",
+    "MAX_FILE_SIZE": "10485760"
+  }
+}

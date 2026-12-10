@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CONVOC Admin — Storefront &amp; Operations Suite</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+  <style>
+    .eyebrow { font-family: var(--fm); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); font-weight: 500; margin-bottom: 6px; }
+    .sh3 { font-size: 20px; font-weight: 600; color: var(--ink); line-height: 1.3; }
+    .admin-shell { display: flex; min-height: 100vh; background: var(--bg-soft); }
+    .admin-side {
+      width: 252px;
+      background: #FFFFFF;
+      border-right: 1px solid var(--border);
+      position: fixed;
+      inset: 0 auto 0 0;
+      display: flex;
+      flex-direction: column;
+      z-index: 120;
+      transition: transform .3s var(--trans);
+      box-shadow: var(--shadow-sm);
+    }
+    .admin-side-brand { padding: 20px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+    .admin-side-nav { flex: 1; overflow-y: auto; padding: 10px 0; }
+    .admin-sec-lbl { font-family: var(--fm); font-size: 10px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); padding: 14px 20px 6px; }
+    .admin-nav-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 20px;
+      background: none;
+      border: none;
+      border-left: 3px solid transparent;
+      color: var(--text);
+      font-family: var(--fp);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      text-align: left;
+      transition: all .2s;
+    }
+    .admin-nav-btn:hover, .admin-nav-btn.on { color: var(--accent); background: var(--accent-lt); border-left-color: var(--accent); font-weight: 600; }
+    .admin-badge { background: var(--accent); color: #FFFFFF; font-size: 10px; font-weight: 600; padding: 1px 8px; border-radius: 100px; }
+    .admin-main { margin-left: 252px; flex: 1; min-width: 0; display: flex; flex-direction: column; }
+    .admin-top {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255,255,255,.94);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 26px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .admin-body { padding: 26px; flex: 1; }
+    .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px; }
+    .stat-card { background: #FFFFFF; border: 1px solid var(--border); border-radius: var(--r); padding: 20px; box-shadow: var(--shadow-sm); }
+    .stat-val { font-family: var(--fp); font-weight: 700; font-size: 30px; color: var(--accent); line-height: 1.15; margin: 6px 0 4px; }
+    .panel-card { background: #FFFFFF; border: 1px solid var(--border); border-radius: var(--r); overflow: hidden; margin-bottom: 20px; box-shadow: var(--shadow-sm); }
+    .panel-head { padding: 16px 20px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; min-width: 620px; }
+    th { font-family: var(--fm); font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); background: var(--bg-soft); padding: 12px 16px; text-align: left; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    td { padding: 12px 16px; font-size: 13px; color: var(--text); border-bottom: 1px solid var(--border); vertical-align: middle; }
+    tr:last-child td { border-bottom: none; }
+    .toolbar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 18px; }
+    .act-btn { font-family: var(--fp); font-size: 12px; font-weight: 500; padding: 5px 12px; border-radius: 20px; border: 1px solid var(--border); background: #FFFFFF; color: var(--ink); cursor: pointer; transition: all .2s; }
+    .act-btn:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-lt); }
+    .act-btn.danger:hover { border-color: var(--red); color: var(--red); background: #FDF0F0; }
+    .chart-bars { display: flex; align-items: flex-end; gap: 10px; height: 180px; padding: 18px 20px 10px; }
+    .chart-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; height: 100%; justify-content: flex-end; min-width: 36px; }
+    .chart-bar { width: 100%; max-width: 44px; background: linear-gradient(to top, var(--accent-dk), var(--accent)); border-radius: 6px 6px 0 0; min-height: 6px; }
+    .admin-mob-toggle { display: none; }
+    .img-grid { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+    .img-chip { width: 86px; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: var(--surface); }
+    .img-chip img { width: 86px; height: 74px; object-fit: cover; }
+    @media (max-width: 1100px) { .stats-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 900px) {
+      .admin-side { transform: translateX(-105%); }
+      .admin-side.open { transform: none; }
+      .admin-main { margin-left: 0; }
+      .admin-mob-toggle { display: inline-flex; }
+    }
+    @media (max-width: 720px) { #topbar-time { display: none; } }
+    @media (max-width: 560px) {
+      .stats-grid { grid-template-columns: 1fr; }
+      .admin-body { padding: 16px; }
+      .admin-top { padding: 12px 16px; gap: 8px; }
+      .admin-top h1 { font-size: 17px !important; }
+      .admin-top .btn-o.btn-sm { padding: 6px 11px; font-size: 11px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- LOGIN GATE -->
+  <div id="login-screen" style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:var(--blush-bg)">
+    <form class="calcbox" style="max-width:420px;width:100%" onsubmit="doAdminLogin(event)">
+      <div class="eyebrow" style="text-align:center">CONVOC Operations</div>
+      <h1 class="sh3" style="text-align:center;margin-bottom:22px">Admin Sign In</h1>
+      <div id="admin-setup-banner"></div>
+      <div class="form-group" style="margin-bottom:14px">
+        <label class="form-label">Admin Email</label>
+        <input type="email" class="form-input" id="admin-email" required placeholder="admin@convoc.in" autocomplete="username">
+      </div>
+      <div class="form-group" style="margin-bottom:18px">
+        <label class="form-label">Password</label>
+        <input type="password" class="form-input" id="admin-pass" required placeholder="Enter admin password" autocomplete="current-password">
+      </div>
+      <div id="login-err"></div>
+      <button type="submit" class="btn-p" style="width:100%" id="admin-login-btn">Sign In to Dashboard →</button>
+      <div style="text-align:center;margin-top:14px"><a href="/index.html" class="body-sm" style="color:var(--accent);font-weight:500">← Return to Storefront</a></div>
+    </form>
+  </div>
+
+  <!-- ADMIN APP SHELL -->
+  <div class="admin-shell" id="admin-shell" hidden>
+    <aside class="admin-side" id="admin-side">
+      <div class="admin-side-brand">
+        <div>
+          <div class="brand-wordmark" style="font-size:21px">CON<span>V</span>OC</div>
+          <div style="font-family:var(--fm);font-size:10px;letter-spacing:.14em;color:var(--muted);text-transform:uppercase">Admin Console</div>
+        </div>
+        <button class="act-btn admin-mob-toggle" onclick="toggleAdminSidebar()">✕</button>
+      </div>
+
+      <nav class="admin-side-nav" aria-label="Admin Navigation">
+        <div class="admin-sec-lbl">Overview</div>
+        <button class="admin-nav-btn on" onclick="showAdminPage('dashboard',this)"><span>Analytics</span></button>
+
+        <div class="admin-sec-lbl">Catalogue</div>
+        <button class="admin-nav-btn" onclick="showAdminPage('products',this)"><span>Products</span></button>
+        <button class="admin-nav-btn" onclick="showAdminPage('categories',this)"><span>Categories</span></button>
+        <button class="admin-nav-btn" onclick="showAdminPage('print-options',this)"><span>Branding Options</span></button>
+        <button class="admin-nav-btn" onclick="showAdminPage('reviews',this)"><span>Reviews</span></button>
+
+        <div class="admin-sec-lbl">Commerce &amp; CRM</div>
+        <button class="admin-nav-btn" onclick="showAdminPage('orders',this)"><span>Orders</span><span class="admin-badge" id="pending-badge">0</span></button>
+        <button class="admin-nav-btn" onclick="showAdminPage('quotes',this)"><span>Corp Quotes</span><span class="admin-badge" id="quote-badge">0</span></button>
+        <button class="admin-nav-btn" onclick="showAdminPage('coupons',this)"><span>Coupons</span></button>
+        <button class="admin-nav-btn" onclick="showAdminPage('users',this)"><span>Customers</span></button>
+        <button class="admin-nav-btn" onclick="showAdminPage('messages',this)"><span>Enquiries</span><span class="admin-badge" id="msg-badge">0</span></button>
+        <button class="admin-nav-btn" onclick="showAdminPage('newsletter',this)"><span>Newsletter</span></button>
+        <button class="admin-nav-btn" onclick="showAdminPage('wishlists',this)"><span>Wishlists</span></button>
+
+        <div class="admin-sec-lbl">Website CMS</div>
+        <button class="admin-nav-btn" onclick="showAdminPage('cms-content',this)"><span>Hero &amp; Branding</span></button>
+        <button class="admin-nav-btn" onclick="showAdminPage('banners',this)"><span>Promo Banners</span></button>
+        <button class="admin-nav-btn" onclick="showAdminPage('testimonials',this)"><span>Testimonials</span></button>
+        <button class="admin-nav-btn" onclick="showAdminPage('partners',this)"><span>Brand Partners</span></button>
+        <button class="admin-nav-btn" onclick="showAdminPage('settings',this)"><span>Business &amp; SEO</span></button>
+        <button class="admin-nav-btn" onclick="showAdminPage('audit',this)"><span>Audit Logs</span></button>
+      </nav>
+
+      <div style="padding:16px 20px;border-top:1px solid var(--border)">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
+          <div style="font-family:var(--fp);font-size:13px;font-weight:600;color:var(--ink)" id="admin-name">Admin</div>
+          <span class="sbadge sb-new" id="admin-role-lbl">admin</span>
+        </div>
+        <div style="font-size:11px;color:var(--muted);margin-bottom:10px" id="admin-email-lbl"></div>
+        <button class="btn-o btn-sm" style="width:100%" onclick="doAdminLogout()">Sign Out</button>
+      </div>
+    </aside>
+
+    <main class="admin-main">
+      <header class="admin-top">
+        <div style="display:flex;align-items:center;gap:12px">
+          <button class="act-btn admin-mob-toggle" onclick="toggleAdminSidebar()">☰ Menu</button>
+          <h1 class="sh3" id="page-title" style="font-size:24px">Analytics</h1>
+        </div>
+        <div style="display:flex;gap:10px;align-items:center">
+          <span class="body-sm" id="topbar-time" style="font-size:11px;color:var(--muted)"></span>
+          <a href="/index.html" target="_blank" rel="noopener" class="btn-o btn-sm">View Storefront ↗</a>
+        </div>
+      </header>
+
+      <div class="admin-body">
+
+        <!-- ANALYTICS DASHBOARD -->
+        <section class="pg on" id="pg-dashboard">
+          <div class="stats-grid">
+            <div class="stat-card"><div class="form-label">Paid Revenue</div><div class="stat-val" id="s-revenue">₹0</div><div class="body-sm" id="s-month-rev">Month: ₹0</div></div>
+            <div class="stat-card"><div class="form-label">Total Orders</div><div class="stat-val" id="s-orders">0</div><div class="body-sm" id="s-pending-sub">Pending: 0</div></div>
+            <div class="stat-card"><div class="form-label">Customers</div><div class="stat-val" id="s-users">0</div><div class="body-sm" id="s-subs-sub">Subscribers: 0</div></div>
+            <div class="stat-card"><div class="form-label">Active Products</div><div class="stat-val" id="s-products">0</div><div class="body-sm" id="s-quotes-sub">New Quotes: 0</div></div>
+          </div>
+
+          <div class="grid-2" style="margin-bottom:20px">
+            <div class="panel-card">
+              <div class="panel-head"><span class="form-label">Monthly Paid Revenue</span></div>
+              <div id="rev-chart" class="chart-bars"></div>
+            </div>
+            <div class="panel-card">
+              <div class="panel-head"><span class="form-label">Order Status &amp; Top Products</span></div>
+              <div id="dash-breakdown" style="padding:18px 20px"></div>
+            </div>
+          </div>
+
+          <div class="panel-card">
+            <div class="panel-head">
+              <span class="form-label">Recent Orders</span>
+              <button class="act-btn" onclick="showAdminPage('orders')">Manage Orders →</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Order #</th><th>Customer</th><th>Items</th><th>Total</th><th>Payment</th><th>Status</th><th>Date</th></tr></thead>
+                <tbody id="recent-orders-tb"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- PRODUCTS -->
+        <section class="pg" id="pg-products">
+          <div class="toolbar">
+            <input type="search" class="form-input" style="max-width:260px" id="prod-search" placeholder="Search products..." oninput="loadAdminProducts()">
+            <select class="form-select" style="max-width:170px" id="prod-active-filter" onchange="loadAdminProducts()">
+              <option value="">All Status</option><option value="1">Active</option><option value="0">Inactive</option>
+            </select>
+            <button class="btn-p btn-sm" onclick="openProductModal()">+ Add Product</button>
+          </div>
+          <div class="panel-card"><div class="table-wrap"><table>
+            <thead><tr><th>Product</th><th>Category</th><th>Base Price</th><th>Stock</th><th>Sold</th><th>Featured</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="products-tb"></tbody>
+          </table></div></div>
+        </section>
+
+        <!-- CATEGORIES -->
+        <section class="pg" id="pg-categories">
+          <div class="toolbar"><button class="btn-p btn-sm" onclick="openCategoryModal()">+ Add Category</button></div>
+          <div class="panel-card"><div class="table-wrap"><table>
+            <thead><tr><th>Category</th><th>Slug</th><th>Products</th><th>Sort</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="categories-tb"></tbody>
+          </table></div></div>
+        </section>
+
+        <!-- BRANDING / PRINT OPTIONS -->
+        <section class="pg" id="pg-print-options">
+          <div class="panel-card"><div class="table-wrap"><table>
+            <thead><tr><th>Method</th><th>Description</th><th>Price / Unit</th><th>Max Colors</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="print-options-tb"></tbody>
+          </table></div></div>
+        </section>
+
+        <!-- REVIEWS -->
+        <section class="pg" id="pg-reviews">
+          <div class="toolbar">
+            <select class="form-select" style="max-width:200px" id="rev-filter" onchange="loadAdminReviews()">
+              <option value="">All Reviews</option><option value="0">Pending Approval</option><option value="1">Approved</option>
+            </select>
+          </div>
+          <div class="panel-card"><div class="table-wrap"><table>
+            <thead><tr><th>Product</th><th>Customer</th><th>Rating</th><th>Review</th><th>Status</th><th>Date</th><th>Actions</th></tr></thead>
+            <tbody id="reviews-tb"></tbody>
+          </table></div></div>
+        </section>
+
+        <!-- ORDERS -->
+        <section class="pg" id="pg-orders">
+          <div class="toolbar">
+            <input type="search" class="form-input" style="max-width:240px" id="ord-search" placeholder="Search order # or customer..." oninput="loadAdminOrders()">
+            <select class="form-select" style="max-width:170px" id="ord-status" onchange="loadAdminOrders()">
+              <option value="">All Statuses</option><option value="pending">Pending</option><option value="confirmed">Confirmed</option><option value="processing">Processing</option><option value="packed">Packed</option><option value="shipped">Shipped</option><option value="delivered">Delivered</option><option value="cancelled">Cancelled</option>
+            </select>
+            <select class="form-select" style="max-width:160px" id="ord-pay" onchange="loadAdminOrders()">
+              <option value="">All Payments</option><option value="paid">Paid</option><option value="pending">Pending</option><option value="failed">Failed</option>
+            </select>
+          </div>
+          <div class="panel-card"><div class="table-wrap"><table>
+            <thead><tr><th>Order #</th><th>Customer</th><th>Items</th><th>Total</th><th>Payment</th><th>Status</th><th>Date</th><th>Actions</th></tr></thead>
+            <tbody id="orders-tb"></tbody>
+          </table></div></div>
+        </section>
+
+        <!-- QUOTES -->
+        <section class="pg" id="pg-quotes">
+          <div class="toolbar">
+            <select class="form-select" style="max-width:180px" id="quote-status" onchange="loadAdminQuotes()">
+              <option value="">All Quotes</option><option value="new">New</option><option value="contacted">Contacted</option><option value="quoted">Quoted</option><option value="won">Won</option><option value="lost">Lost</option>
+            </select>
+          </div>
+          <div class="panel-card"><div class="table-wrap"><table>
+            <thead><tr><th>Company</th><th>Contact</th><th>Product</th><th>Qty</th><th>Status</th><th>Quoted</th><th>Date</th><th>Actions</th></tr></thead>
+            <tbody id="quotes-tb"></tbody>
+          </table></div></div>
+        </section>
+
+        <!-- COUPONS -->
+        <section class="pg" id="pg-coupons">
+          <div class="toolbar"><button class="btn-p btn-sm" onclick="openCouponModal()">+ Add Coupon</button></div>
+          <div class="panel-card"><div class="table-wrap"><table>
+            <thead><tr><th>Code</th><th>Type</th><th>Value</th><th>Min Order</th><th>Used</th><th>Expires</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="coupons-tb"></tbody>
+          </table></div></div>
+        </section>
+
+        <!-- USERS -->
+        <section class="pg" id="pg-users">
+          <div class="toolbar">
+            <input type="search" class="form-input" style="max-width:240px" id="user-search" placeholder="Search users..." oninput="loadAdminUsers()">
+            <select class="form-select" style="max-width:160px" id="user-role" onchange="loadAdminUsers()">
+              <option value="">All Roles</option><option value="customer">Customer</option><option value="manager">Manager</option><option value="admin">Admin</option>
+            </select>
+          </div>
+          <div class="panel-card"><div class="table-wrap"><table>
+            <thead><tr><th>Name</th><th>Email</th><th>Company</th><th>Orders</th><th>Paid Spend</th><th>Role</th><th>Joined</th><th>Actions</th></tr></thead>
+            <tbody id="users-tb"></tbody>
+          </table></div></div>
+        </section>
+
+        <!-- MESSAGES -->
+        <section class="pg" id="pg-messages">
+          <div class="toolbar">
+            <select class="form-select" style="max-width:170px" id="msg-status" onchange="loadAdminMessages()">
+              <option value="">All Messages</option><option value="unread">Unread</option><option value="read">Read</option><option value="replied">Replied</option>
+            </select>
+          </div>
+          <div class="panel-card"><div class="table-wrap"><table>
+            <thead><tr><th>Name</th><th>Email</th><th>Company</th><th>Subject</th><th>Status</th><th>Date</th><th>Actions</th></tr></thead>
+            <tbody id="messages-tb"></tbody>
+          </table></div></div>
+        </section>
+
+        <!-- NEWSLETTER -->
+        <section class="pg" id="pg-newsletter">
+          <div class="panel-card">
+            <div class="panel-head"><span class="form-label">Newsletter Subscribers</span><span id="sub-count" class="body-sm"></span></div>
+            <div class="table-wrap"><table>
+              <thead><tr><th>Email</th><th>Name</th><th>Source</th><th>Status</th><th>Subscribed</th></tr></thead>
+              <tbody id="newsletter-tb"></tbody>
+            </table></div>
+          </div>
+        </section>
+
+        <!-- WISHLISTS -->
+        <section class="pg" id="pg-wishlists">
+          <div class="panel-card">
+            <div class="panel-head"><span class="form-label">Most Wishlisted Products</span></div>
+            <div class="table-wrap"><table>
+              <thead><tr><th>Product</th><th>Slug</th><th>Base Price</th><th>Saves</th></tr></thead>
+              <tbody id="wishlists-tb"></tbody>
+            </table></div>
+          </div>
+        </section>
+
+        <!-- CMS: HERO & BRANDING -->
+        <section class="pg" id="pg-cms-content">
+          <form class="calcbox" onsubmit="saveCmsGroup(event, 'cms')">
+            <div class="eyebrow">Storefront Content Management</div>
+            <h2 class="sh3" style="margin-bottom:20px">Logo, Announcement &amp; Hero Section</h2>
+            <div class="grid-2" style="margin-bottom:16px">
+              <div class="form-group"><label class="form-label">Brand Name</label><input class="form-input" data-setting="site_name"></div>
+              <div class="form-group"><label class="form-label">Tagline</label><input class="form-input" data-setting="site_tagline"></div>
+              <div class="form-group">
+                <label class="form-label">Logo URL (or upload below)</label>
+                <input class="form-input" id="cms-logo-url" data-setting="site_logo_url" placeholder="https://.../uploads/logos/...">
+                <input type="file" accept="image/*" style="margin-top:6px;font-size:12px" onchange="uploadSettingImage(this,'cms-logo-url','logos')">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Hero Image URL (or upload below)</label>
+                <input class="form-input" id="cms-hero-url" data-setting="hero_image_url" placeholder="Optional editorial backdrop image">
+                <input type="file" accept="image/*" style="margin-top:6px;font-size:12px" onchange="uploadSettingImage(this,'cms-hero-url','banners')">
+              </div>
+              <div class="form-group"><label class="form-label">Announcement Enabled</label>
+                <select class="form-select" data-setting="announcement_enabled"><option value="true">Enabled</option><option value="false">Hidden</option></select>
+              </div>
+              <div class="form-group"><label class="form-label">Announcement Link</label><input class="form-input" data-setting="announcement_link" placeholder="#corporate"></div>
+              <div class="form-group" style="grid-column:1/-1"><label class="form-label">Announcement Bar Text</label><input class="form-input" data-setting="announcement_text"></div>
+              <div class="form-group"><label class="form-label">Hero Eyebrow</label><input class="form-input" data-setting="hero_eyebrow"></div>
+              <div class="form-group"><label class="form-label">Hero Heading</label><input class="form-input" data-setting="hero_heading"></div>
+              <div class="form-group" style="grid-column:1/-1"><label class="form-label">Hero Description</label><textarea class="form-input" data-setting="hero_description"></textarea></div>
+              <div class="form-group"><label class="form-label">Primary CTA Text</label><input class="form-input" data-setting="hero_cta_primary_text"></div>
+              <div class="form-group"><label class="form-label">Secondary CTA Text</label><input class="form-input" data-setting="hero_cta_secondary_text"></div>
+            </div>
+            <div style="border-top:1px solid var(--border);padding-top:20px;margin:20px 0 16px">
+              <div class="eyebrow">Exclusive Offer Campaign</div>
+              <h3 class="sh3" style="margin-bottom:16px">Homepage Exclusive Offer Banner</h3>
+              <div class="grid-2">
+                <div class="form-group"><label class="form-label">Offer Eyebrow</label><input class="form-input" data-setting="offer_eyebrow"></div>
+                <div class="form-group"><label class="form-label">Offer Heading</label><input class="form-input" data-setting="offer_heading"></div>
+                <div class="form-group" style="grid-column:1/-1"><label class="form-label">Offer Description</label><textarea class="form-input" data-setting="offer_description"></textarea></div>
+                <div class="form-group">
+                  <label class="form-label">Offer Image URL (or upload below)</label>
+                  <input class="form-input" id="cms-offer-url" data-setting="offer_image_url" placeholder="/assets/offer-branding.jpg">
+                  <input type="file" accept="image/*" style="margin-top:6px;font-size:12px" onchange="uploadSettingImage(this,'cms-offer-url','banners')">
+                </div>
+                <div class="form-group"><label class="form-label">Offer Primary CTA</label><input class="form-input" data-setting="offer_cta_primary_text"></div>
+                <div class="form-group"><label class="form-label">Offer Secondary CTA</label><input class="form-input" data-setting="offer_cta_secondary_text"></div>
+              </div>
+            </div>
+            <button type="submit" class="btn-p">Save Content Changes ✓</button>
+          </form>
+        </section>
+
+        <!-- PROMO BANNERS -->
+        <section class="pg" id="pg-banners">
+          <div class="toolbar"><button class="btn-p btn-sm" onclick="openBannerModal()">+ Add Promotional Banner</button></div>
+          <div class="panel-card"><div class="table-wrap"><table>
+            <thead><tr><th>Title</th><th>Position</th><th>Link</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="banners-tb"></tbody>
+          </table></div></div>
+        </section>
+
+        <!-- TESTIMONIALS -->
+        <section class="pg" id="pg-testimonials">
+          <div class="toolbar"><button class="btn-p btn-sm" onclick="openTestimonialModal()">+ Add Client Testimonial</button></div>
+          <div class="panel-card"><div class="table-wrap"><table>
+            <thead><tr><th>Author</th><th>Company</th><th>Quote</th><th>Rating</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="testimonials-tb"></tbody>
+          </table></div></div>
+        </section>
+
+        <!-- BRAND PARTNERS -->
+        <section class="pg" id="pg-partners">
+          <div class="toolbar"><button class="btn-p btn-sm" onclick="openPartnerModal()">+ Add Brand Partner</button></div>
+          <div class="panel-card"><div class="table-wrap"><table>
+            <thead><tr><th>Partner</th><th>Logo</th><th>Website</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="partners-tb"></tbody>
+          </table></div></div>
+        </section>
+
+        <!-- BUSINESS, CONTACT, SOCIAL & SEO SETTINGS -->
+        <section class="pg" id="pg-settings">
+          <form class="calcbox" onsubmit="saveCmsGroup(event, 'biz')">
+            <div class="eyebrow">Operations, Contact &amp; SEO</div>
+            <h2 class="sh3" style="margin-bottom:20px">Business, Social Links, Footer &amp; SEO</h2>
+            <div class="grid-2" style="margin-bottom:16px">
+              <div class="form-group"><label class="form-label">Support Email</label><input class="form-input" data-setting="site_email"></div>
+              <div class="form-group"><label class="form-label">Corporate Email</label><input class="form-input" data-setting="corporate_email"></div>
+              <div class="form-group"><label class="form-label">Phone</label><input class="form-input" data-setting="site_phone"></div>
+              <div class="form-group"><label class="form-label">WhatsApp Digits</label><input class="form-input" data-setting="whatsapp_number"></div>
+              <div class="form-group" style="grid-column:1/-1"><label class="form-label">Factory Address</label><input class="form-input" data-setting="factory_address"></div>
+              <div class="form-group"><label class="form-label">Working Hours</label><input class="form-input" data-setting="working_hours"></div>
+              <div class="form-group"><label class="form-label">GSTIN</label><input class="form-input" data-setting="gst_number"></div>
+              <div class="form-group"><label class="form-label">GST Percent (%)</label><input type="number" class="form-input" data-setting="gst_percent"></div>
+              <div class="form-group"><label class="form-label">Default MOQ</label><input type="number" class="form-input" data-setting="min_order_qty"></div>
+              <div class="form-group"><label class="form-label">Free Shipping Above (units)</label><input type="number" class="form-input" data-setting="free_shipping_above"></div>
+              <div class="form-group"><label class="form-label">Standard Shipping (₹)</label><input type="number" class="form-input" data-setting="standard_shipping_charge"></div>
+              <div class="form-group"><label class="form-label">Express Shipping (₹)</label><input type="number" class="form-input" data-setting="express_charge"></div>
+              <div class="form-group"><label class="form-label">Instagram URL</label><input class="form-input" data-setting="social_instagram"></div>
+              <div class="form-group"><label class="form-label">LinkedIn URL</label><input class="form-input" data-setting="social_linkedin"></div>
+              <div class="form-group"><label class="form-label">Facebook URL</label><input class="form-input" data-setting="social_facebook"></div>
+              <div class="form-group"><label class="form-label">X / Twitter URL</label><input class="form-input" data-setting="social_twitter"></div>
+              <div class="form-group"><label class="form-label">YouTube URL</label><input class="form-input" data-setting="social_youtube"></div>
+              <div class="form-group" style="grid-column:1/-1"><label class="form-label">Footer About Text</label><textarea class="form-input" data-setting="footer_about"></textarea></div>
+              <div class="form-group" style="grid-column:1/-1"><label class="form-label">Footer Copyright Line</label><input class="form-input" data-setting="footer_copyright"></div>
+              <div class="form-group" style="grid-column:1/-1"><label class="form-label">SEO Page Title</label><input class="form-input" data-setting="seo_title"></div>
+              <div class="form-group" style="grid-column:1/-1"><label class="form-label">SEO Meta Description</label><textarea class="form-input" data-setting="seo_description"></textarea></div>
+            </div>
+            <button type="submit" class="btn-p">Save Business &amp; SEO Settings ✓</button>
+          </form>
+        </section>
+
+        <!-- AUDIT LOGS -->
+        <section class="pg" id="pg-audit">
+          <div class="panel-card"><div class="table-wrap"><table>
+            <thead><tr><th>Admin</th><th>Action</th><th>Table</th><th>Record ID</th><th>IP</th><th>Timestamp</th></tr></thead>
+            <tbody id="audit-tb"></tbody>
+          </table></div></div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- MODAL -->
+  <div class="modal-overlay" id="modal-overlay" onclick="closeAdminModal()">
+    <div class="modal modal-lg" onclick="event.stopPropagation()">
+      <button class="modal-close" onclick="closeAdminModal()" aria-label="Close">✕</button>
+      <h3 class="modal-title" id="modal-title">Edit</h3>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+  <div class="toaster" id="toaster"></div>
+
+  <script src="/api.js"></script>
+  <script src="/admin.js"></script>
+</body>
+</html>

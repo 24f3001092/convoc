@@ -1,0 +1,5 @@
+{
+  "name": "convoc-worker",
+  "private": true,
+  "type": "module"
+}

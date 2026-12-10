@@ -1,0 +1,20 @@
+{
+  "name": "convoc-platform",
+  "version": "2.0.0",
+  "description": "CONVOC — Corporate Apparel E-Commerce Platform (Cloudflare Workers + D1 + R2 + Static Assets)",
+  "private": true,
+  "scripts": {
+    "dev": "wrangler dev",
+    "dev:node": "npm --prefix backend run dev",
+    "deploy": "wrangler deploy",
+    "db:migrate:local": "wrangler d1 migrations apply convoc-db --local",
+    "db:migrate:remote": "wrangler d1 migrations apply convoc-db --remote",
+    "test": "node tests/run-tests.js"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
